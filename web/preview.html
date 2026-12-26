@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBS Music Widget — Preview & Setup</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #141925;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 24px 60px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 { font-size: 1.45rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.92rem; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    button {
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    button:hover { background: rgba(255, 255, 255, 0.14); }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.xmas {
+      background: linear-gradient(135deg, #be123c, #d97706);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .previews {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+    }
+
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.2), transparent 50%),
+        linear-gradient(145deg, #0b101b, #111827);
+    }
+
+    .preview-head {
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    iframe {
+      width: 100%;
+      height: 170px;
+      border: none;
+      display: block;
+      background: transparent;
+    }
+
+    .url-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .url-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .url-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      min-width: 82px;
+      text-align: center;
+    }
+    .url-tag.xmas-tag {
+      background: rgba(225, 29, 72, 0.22);
+      color: #fda4af;
+    }
+
+    .url-code {
+      flex: 1;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+
+    .param-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    label.field {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    input[type="number"],
+    select {
+      font: inherit;
+      font-size: 0.84rem;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d121c;
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    .pill-yes {
+      color: #4ade80;
+      font-weight: 700;
+    }
+    .pill-no {
+      color: #94a3b8;
+    }
+
+    ol.steps {
+      margin-left: 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: grid;
+      gap: 6px;
+    }
+    ol.steps strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>OBS Music Widget — Preview &amp; Setup</h1>
+        <p class="sub">Works automatically with Spotify &amp; YouTube Music via Windows Media Controls.</p>
+      </div>
+      <div class="status-pill">
+        <span class="dot" id="liveDot"></span>
+        <span id="liveText">Checking Windows media...</span>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>
+        <span>Live Theme Preview &amp; Animation Simulator</span>
+      </h2>
+      <div class="controls">
+        <button class="primary" onclick="simNext()">Simulate Song Switch (Big &rarr; Small)</button>
+        <button onclick="simPause()">Simulate Pause (Auto-Hide)</button>
+        <button onclick="simResume()">Simulate Resume</button>
+        <button onclick="useLive()">Return to Live Windows Music</button>
+      </div>
+      <div class="previews" id="previewsGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>OBS Browser Source URLs</h2>
+      <div class="param-bar">
+        <label class="field">
+          Expand time (sec)
+          <input id="optExpand" type="number" min="1" max="30" step="0.5" value="5" style="width:72px">
+        </label>
+        <label class="field">
+          Hide grace delay (sec)
+          <input id="optHideDelay" type="number" min="0" max="10" step="0.5" value="1.5" style="width:72px">
+        </label>
+        <label class="field">
+          OBS corner alignment
+          <select id="optAlign">
+            <option value="left" selected>Left side</option>
+            <option value="right">Right side</option>
+          </select>
+        </label>
+        <label class="field" style="cursor:pointer;">
+          <input id="optVinyl" type="checkbox">
+          Spinning vinyl disc
+        </label>
+      </div>
+
+      <div class="url-grid" id="urlGrid"></div>
+
+      <div style="margin-top: 16px;">
+        <ol class="steps">
+          <li>In OBS Studio, click <strong>+ &rarr; Browser</strong> and paste one of the URLs above.</li>
+          <li>Set <strong>Width: 520</strong> and <strong>Height: 160</strong> (transparent background works automatically).</li>
+          <li>Keep <strong>obs-music-widget.exe</strong> running in your Windows system tray while streaming.</li>
+          <li>Tip: Right-click the tray icon anytime to copy URLs or toggle <strong>Include Browser Tabs</strong> if you listen in Chrome/Edge/Firefox.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Detected Windows Media Sessions (Live Diagnostics)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>App ID</th>
+            <th>Detected Source</th>
+            <th>Status</th>
+            <th>Track</th>
+            <th>Shown in Widget?</th>
+          </tr>
+        </thead>
+        <tbody id="sessionsBody">
+          <tr><td colspan="5" class="sub">No active Windows media sessions detected yet. Play a song in Spotify or YouTube Music!</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+<script>
+  const THEMES = [
+    { id: 'generic', label: 'Generic', sub: 'Frosted Glass → Sleek Pill', tagStyle: '' },
+    { id: 'xmas', label: 'Christmas', sub: 'Draped Garland + Bokeh Snow + Santa Hat', tagStyle: 'background:rgba(225,29,72,0.22);color:#fda4af;' },
+    { id: 'newyear', label: 'New Year', sub: 'Midnight Champagne + Gold Shimmer', tagStyle: 'background:rgba(234,179,8,0.20);color:#fde047;' },
+    { id: 'lunar', label: 'Lunar New Year', sub: 'Imperial Crimson + Swaying Lantern', tagStyle: 'background:rgba(220,38,38,0.24);color:#fbbf24;' },
+    { id: 'halloween', label: 'Halloween', sub: 'Twilight Ember + Cobweb Filigree', tagStyle: 'background:rgba(249,115,22,0.22);color:#fdba74;' },
+    { id: 'sakura', label: 'Spring Sakura', sub: 'Blossom Twilight + Drifting Petals', tagStyle: 'background:rgba(244,114,182,0.22);color:#fbcfe8;' },
+  ];
+
+  const previewsGrid = document.getElementById('previewsGrid');
+  const urlGrid = document.getElementById('urlGrid');
+  const optExpand = document.getElementById('optExpand');
+  const optHideDelay = document.getElementById('optHideDelay');
+  const optAlign = document.getElementById('optAlign');
+  const optVinyl = document.getElementById('optVinyl');
+
+  const frames = {};
+  for (const t of THEMES) {
+    const card = document.createElement('div');
+    card.className = 'preview-card';
+    card.innerHTML = `
+      <div class="preview-head">
+        <span>${t.label}</span>
+        <span class="sub">${t.sub}</span>
+      </div>
+      <iframe id="frame-${t.id}" src="/?theme=${t.id}&preview=1"></iframe>
+    `;
+    previewsGrid.appendChild(card);
+    frames[t.id] = card.querySelector('iframe');
+
+    const row = document.createElement('div');
+    row.className = 'url-row';
+    row.innerHTML = `
+      <span class="url-tag" style="${t.tagStyle}">${t.label}</span>
+      <code class="url-code" id="url-${t.id}"></code>
+      <button onclick="copyUrl('url-${t.id}', this)">Copy URL</button>
+    `;
+    urlGrid.appendChild(row);
+  }
+
+  function buildUrl(theme, forPreview = false) {
+    const base = window.location.origin + '/';
+    const p = new URLSearchParams();
+    p.set('theme', theme);
+    if (optExpand.value !== '5') p.set('expand', optExpand.value);
+    if (optHideDelay.value !== '1.5') p.set('hideDelay', optHideDelay.value);
+    if (optAlign.value !== 'left') p.set('align', optAlign.value);
+    if (optVinyl.checked) p.set('vinyl', '1');
+    if (forPreview) p.set('preview', '1');
+    return `${base}?${p.toString()}`;
+  }
+
+  function refreshUrls() {
+    for (const t of THEMES) {
+      document.getElementById(`url-${t.id}`).textContent = buildUrl(t.id);
+      frames[t.id].src = buildUrl(t.id, true);
+    }
+  }
+
+  optExpand.addEventListener('change', refreshUrls);
+  optHideDelay.addEventListener('change', refreshUrls);
+  optAlign.addEventListener('change', refreshUrls);
+  optVinyl.addEventListener('change', refreshUrls);
+
+  function postToFrames(payload) {
+    for (const t of THEMES) {
+      frames[t.id]?.contentWindow?.postMessage(payload, window.location.origin);
+    }
+  }
+
+  function simNext() { postToFrames({ type: 'simulate-track' }); }
+  function simPause() { postToFrames({ type: 'simulate-pause' }); }
+  function simResume() { postToFrames({ type: 'simulate-resume' }); }
+  function useLive() { postToFrames({ type: 'use-live' }); }
+
+  async function copyUrl(id, btn) {
+    const text = document.getElementById(id).textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = prev), 1400);
+    } catch {
+      prompt('Copy this URL into OBS Browser Source:', text);
+    }
+  }
+
+  async function pollDiagnostics() {
+    try {
+      const [npRes, sessRes] = await Promise.all([
+        fetch('/api/now-playing', { cache: 'no-store' }),
+        fetch('/api/sessions', { cache: 'no-store' }),
+      ]);
+      if (npRes.ok) {
+        const np = await npRes.json();
+        const dot = document.getElementById('liveDot');
+        const txt = document.getElementById('liveText');
+        if (np.playing && np.title) {
+          dot.classList.add('live');
+          txt.textContent = `Playing (${np.sourceLabel}): ${np.title}${np.artist ? ' — ' + np.artist : ''}`;
+        } else {
+          dot.classList.remove('live');
+          txt.textContent = 'Idle — Widget hidden in OBS';
+        }
+      }
+      if (sessRes.ok) {
+        const sessions = await sessRes.json();
+        const body = document.getElementById('sessionsBody');
+        if (!sessions.length) {
+          body.innerHTML = '<tr><td colspan="5" class="sub">No active Windows media sessions detected yet. Play a song in Spotify or YouTube Music!</td></tr>';
+        } else {
+          body.innerHTML = sessions.map((s) => `
+            <tr>
+              <td><code>${escapeHtml(s.appId)}</code></td>
+              <td>${escapeHtml(s.source)}</td>
+              <td>${escapeHtml(s.status)}</td>
+              <td>${escapeHtml(s.title || '—')}${s.artist ? ' — ' + escapeHtml(s.artist) : ''}</td>
+              <td class="${s.matched ? 'pill-yes' : 'pill-no'}">${s.matched ? 'Yes' : 'Filtered out'}</td>
+            </tr>
+          `).join('');
+        }
+      }
+    } catch {
+      // ignore transient error
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  refreshUrls();
+  pollDiagnostics();
+  setInterval(pollDiagnostics, 2000);
+</script>
+</body>
+</html>

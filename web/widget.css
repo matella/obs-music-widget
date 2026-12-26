@@ -1,0 +1,936 @@
+/* ==========================================================================
+   OBS Now-Playing Music Widget — Style A (Frosted Glass Card -> Sleek Pill)
+   Themes: ?theme=generic (default) | xmas | newyear | lunar | halloween | sakura
+   Options: ?align=left|right & ?vinyl=1
+   ========================================================================== */
+
+:root {
+  --source-color: #1db954;
+  --glow-color: rgba(29, 185, 84, 0.30);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-stack: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font-stack);
+  color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px 18px 18px;
+}
+
+.stage.align-left {
+  justify-content: flex-start;
+}
+
+.stage.align-right {
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Entry / Exit Visibility Transitions (Modern Web Guidance: @starting-style
+   + separate transition-behavior: allow-discrete + [data-closing] fallback)
+   ========================================================================== */
+.widget-anchor {
+  position: relative;
+  display: block;
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  filter: blur(0);
+  transform-origin: bottom left;
+  transition:
+    display 0.45s,
+    opacity 0.42s var(--ease-spring),
+    translate 0.48s var(--ease-spring),
+    scale 0.48s var(--ease-spring),
+    filter 0.38s ease;
+  transition-behavior: allow-discrete;
+}
+
+.align-right .widget-anchor {
+  transform-origin: bottom right;
+}
+
+@starting-style {
+  .widget-anchor {
+    opacity: 0;
+    translate: 0 22px;
+    scale: 0.92;
+    filter: blur(6px);
+  }
+}
+
+.widget-anchor:where([hidden], [data-closing]) {
+  opacity: 0;
+  translate: 0 20px;
+  scale: 0.92;
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.widget-anchor[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Main Frosted Glass Card -> Compact Sleek Pill
+   ========================================================================== */
+.widget {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: rgba(15, 20, 32, 0.78);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.46),
+    0 0 34px var(--glow-color),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition:
+    padding 0.62s var(--ease-spring),
+    gap 0.62s var(--ease-spring),
+    border-radius 0.62s var(--ease-spring),
+    width 0.62s var(--ease-spring),
+    background 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.55s ease;
+}
+
+.align-right .widget {
+  flex-direction: row-reverse;
+}
+
+/* Hero (Expanded) sizing for first few seconds */
+.state-expanded .widget {
+  width: 440px;
+  padding: 15px 22px 15px 15px;
+  gap: 17px;
+  border-radius: 22px;
+}
+
+.align-right .state-expanded .widget {
+  padding: 15px 15px 15px 22px;
+}
+
+/* Compact (Settled) Sleek Pill sizing */
+.state-compact .widget {
+  width: 286px;
+  padding: 7px 15px 7px 7px;
+  gap: 11px;
+  border-radius: 999px;
+}
+
+.align-right .state-compact .widget {
+  padding: 7px 7px 7px 15px;
+}
+
+/* Song-switch pulse highlight */
+.widget.song-flash {
+  animation: cardPulse 0.6s var(--ease-spring);
+}
+
+@keyframes cardPulse {
+  0% { scale: 0.97; }
+  45% { scale: 1.025; }
+  100% { scale: 1; }
+}
+
+/* ==========================================================================
+   Album Artwork with Smooth Crossfade & Shape Morph
+   ========================================================================== */
+.art-wrap {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  transition:
+    width 0.62s var(--ease-spring),
+    height 0.62s var(--ease-spring),
+    margin 0.55s var(--ease-spring);
+}
+
+.vinyl-disc {
+  display: none;
+  position: absolute;
+  top: 5px;
+  right: -20px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.09) 0px,
+    rgba(255, 255, 255, 0.09) 1px,
+    #101116 2px,
+    #101116 4.4px
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.4s ease, transform 0.5s var(--ease-spring);
+}
+
+.vinyl-disc::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0e0e12 24%, #f59e0b 28%, #b45309 100%);
+}
+
+.vinyl-enabled.state-expanded .art-wrap {
+  margin-right: 18px;
+}
+
+.align-right .vinyl-enabled.state-expanded .art-wrap {
+  margin-right: 0;
+  margin-left: 18px;
+}
+
+.vinyl-enabled .vinyl-disc {
+  display: flex;
+}
+
+.align-right .vinyl-enabled .vinyl-disc {
+  right: auto;
+  left: -20px;
+  transform: translateX(14px);
+}
+
+.vinyl-enabled.state-expanded .vinyl-disc {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vinyl-enabled.state-expanded .vinyl-disc {
+    animation: vinylSpin 7s linear infinite;
+  }
+}
+
+@keyframes vinylSpin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+
+.state-expanded .art-wrap {
+  width: 82px;
+  height: 82px;
+}
+
+.state-compact .art-wrap {
+  width: 44px;
+  height: 44px;
+}
+
+.art-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  transition: border-radius 0.62s var(--ease-spring);
+}
+
+.state-compact .art-frame {
+  border-radius: 50%;
+}
+
+.art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.06;
+  transition: opacity 0.45s ease, scale 0.55s var(--ease-spring);
+}
+
+.art-img.is-active {
+  opacity: 1;
+  scale: 1;
+}
+
+.art-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.72);
+  background: radial-gradient(circle at 30% 30%, var(--source-color), #0f172a 85%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.art-frame.show-fallback .art-fallback {
+  opacity: 1;
+}
+
+.art-fallback svg {
+  width: 54%;
+  height: 54%;
+}
+
+/* ==========================================================================
+   Track Metadata + Source Pill + Animated Equalizer + Marquee
+   ========================================================================== */
+.meta {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  flex: 1;
+}
+
+.align-right .meta {
+  text-align: right;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-height: 28px;
+  opacity: 1;
+  margin-bottom: 5px;
+  overflow: hidden;
+  transition:
+    max-height 0.52s var(--ease-spring),
+    opacity 0.36s ease,
+    margin-bottom 0.52s var(--ease-spring);
+}
+
+.align-right .top-row {
+  justify-content: flex-end;
+}
+
+.state-compact .top-row {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: 0;
+}
+
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #f1f5f9;
+}
+
+.source-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--source-color);
+  box-shadow: 0 0 8px var(--source-color);
+}
+
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 12px;
+}
+
+.eq-bars span {
+  width: 2.5px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--source-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-bars span {
+    animation: eqBounce 0.85s ease-in-out infinite alternate;
+  }
+  .eq-bars span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .eq-bars span:nth-child(3) {
+    animation-delay: 0.42s;
+  }
+  .eq-bars span:nth-child(4) {
+    animation-delay: 0.14s;
+  }
+}
+
+@keyframes eqBounce {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+
+.marquee-clip {
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee-clip.is-overflowing {
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.marquee-track {
+  display: inline-block;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-clip.is-overflowing .marquee-track {
+    animation: marqueeSlide var(--marquee-dur, 10s) linear infinite;
+  }
+}
+
+@keyframes marqueeSlide {
+  0%, 16% {
+    transform: translateX(0);
+  }
+  74%, 90% {
+    transform: translateX(calc(-1 * var(--marquee-dist, 0px)));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.track-title {
+  display: inline-block;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  transition: font-size 0.56s var(--ease-spring);
+}
+
+.state-expanded .track-title {
+  font-size: 1.18rem;
+  line-height: 1.28;
+}
+
+.state-compact .track-title {
+  font-size: 0.9rem;
+  line-height: 1.24;
+}
+
+.track-artist {
+  display: inline-block;
+  color: rgba(241, 245, 249, 0.78);
+  font-weight: 500;
+  transition: font-size 0.56s var(--ease-spring);
+}
+
+.state-expanded .track-artist {
+  font-size: 0.92rem;
+  margin-top: 2px;
+}
+
+.state-compact .track-artist {
+  font-size: 0.76rem;
+}
+
+.meta.swap-anim {
+  animation: metaPop 0.45s var(--ease-spring);
+}
+
+@keyframes metaPop {
+  0% {
+    opacity: 0;
+    translate: 0 9px;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.compact-badge {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--source-color);
+  box-shadow: 0 0 8px var(--source-color);
+  opacity: 0;
+  scale: 0;
+  transition: opacity 0.4s ease, scale 0.4s var(--ease-spring);
+}
+
+.state-compact .compact-badge {
+  opacity: 0.95;
+  scale: 1;
+}
+
+/* ==========================================================================
+   SEASONAL THEME OVERLAYS
+   ========================================================================== */
+.theme-layer {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.particle {
+  position: absolute;
+  pointer-events: none;
+  left: var(--left, 50%);
+  opacity: 0;
+}
+
+/* ==========================================================================
+   1. CHRISTMAS THEME (?theme=xmas) — Winter Luxe Edition
+   ========================================================================== */
+.theme-xmas .widget {
+  background:
+    radial-gradient(ellipse 90% 60% at 15% 0%, rgba(225, 29, 72, 0.28), transparent 65%),
+    linear-gradient(135deg, rgba(28, 15, 24, 0.88) 0%, rgba(12, 34, 27, 0.88) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.46);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.58),
+    0 0 34px rgba(225, 29, 72, 0.26),
+    0 0 18px rgba(251, 191, 36, 0.16),
+    inset 0 1px 0 rgba(254, 243, 199, 0.34);
+}
+
+.theme-xmas .xmas-layer {
+  display: block;
+}
+
+.theme-xmas .source-dot,
+.theme-xmas .eq-bars span,
+.theme-xmas .compact-badge {
+  background: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+}
+
+.xmas-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+}
+
+.bulb-gold {
+  fill: #fbbf24;
+  filter: drop-shadow(0 0 4px #fbbf24);
+}
+
+.bulb-red {
+  fill: #fb7185;
+  filter: drop-shadow(0 0 4px #fb7185);
+}
+
+.bulb-green {
+  fill: #34d399;
+  filter: drop-shadow(0 0 4px #34d399);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xmas-garland .bulb {
+    animation: bulbTwinkle 2.1s ease-in-out infinite alternate;
+  }
+  .xmas-garland .bulb:nth-of-type(2n) { animation-delay: 0.7s; }
+  .xmas-garland .bulb:nth-of-type(3n) { animation-delay: 1.3s; }
+}
+
+@keyframes bulbTwinkle {
+  from { opacity: 0.42; }
+  to { opacity: 1; }
+}
+
+.snow-bokeh {
+  top: -10px;
+  width: var(--size, 7px);
+  height: var(--size, 7px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snow-bokeh {
+    animation: snowDrift var(--dur, 4.8s) linear var(--delay, 0s) infinite;
+  }
+}
+
+@keyframes snowDrift {
+  0% {
+    transform: translateY(-6px) translateX(0);
+    opacity: 0;
+  }
+  15% { opacity: 0.85; }
+  85% { opacity: 0.65; }
+  100% {
+    transform: translateY(125px) translateX(18px);
+    opacity: 0;
+  }
+}
+
+.santa-hat {
+  display: none;
+  position: absolute;
+  top: -14px;
+  left: -10px;
+  z-index: 6;
+  width: 34px;
+  height: 34px;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+  transition:
+    width 0.55s var(--ease-spring),
+    height 0.55s var(--ease-spring),
+    top 0.55s var(--ease-spring),
+    left 0.55s var(--ease-spring),
+    right 0.55s var(--ease-spring);
+}
+
+.theme-xmas .santa-hat {
+  display: block;
+}
+
+.align-right .theme-xmas .santa-hat {
+  left: auto;
+  right: -10px;
+  transform: scaleX(-1) rotate(-16deg);
+}
+
+.theme-xmas.state-compact .santa-hat {
+  width: 23px;
+  height: 23px;
+  top: -8px;
+  left: -5px;
+}
+
+.align-right .theme-xmas.state-compact .santa-hat {
+  left: auto;
+  right: -5px;
+}
+
+/* ==========================================================================
+   2. NEW YEAR THEME (?theme=newyear) — Midnight Champagne
+   ========================================================================== */
+.theme-newyear .widget {
+  background:
+    radial-gradient(ellipse 80% 70% at 85% 15%, rgba(250, 204, 21, 0.16), transparent 60%),
+    linear-gradient(135deg, rgba(11, 15, 30, 0.90) 0%, rgba(20, 18, 28, 0.88) 100%);
+  border: 1px solid rgba(253, 224, 71, 0.42);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.6),
+    0 0 32px rgba(234, 179, 8, 0.22),
+    inset 0 1px 0 rgba(254, 249, 195, 0.34);
+}
+
+.theme-newyear .widget::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(254, 240, 138, 0.12) 48%, transparent 66%);
+  transform: translateX(-120%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-newyear .widget::after {
+    animation: goldShimmer 5.5s ease-in-out infinite;
+  }
+}
+
+@keyframes goldShimmer {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(140%); }
+}
+
+.theme-newyear .newyear-layer {
+  display: block;
+}
+
+.theme-newyear .source-dot,
+.theme-newyear .eq-bars span,
+.theme-newyear .compact-badge {
+  background: #fde047;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.75);
+}
+
+.champagne {
+  top: 0;
+  width: var(--size, 5px);
+  height: var(--size, 5px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a 0%, rgba(250, 204, 21, 0) 75%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .champagne {
+    animation: riseUp var(--dur, 4.2s) ease-out var(--delay, 0s) infinite;
+  }
+}
+
+@keyframes riseUp {
+  0% { transform: translateY(112px) scale(0.5); opacity: 0; }
+  20% { opacity: 0.9; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(-10px) scale(1.1); opacity: 0; }
+}
+
+/* ==========================================================================
+   3. LUNAR NEW YEAR THEME (?theme=lunar) — Imperial Crimson & Gold
+   ========================================================================== */
+.theme-lunar .widget {
+  background:
+    radial-gradient(ellipse 75% 70% at 90% 20%, rgba(220, 38, 38, 0.28), transparent 60%),
+    linear-gradient(135deg, rgba(44, 10, 14, 0.90) 0%, rgba(22, 8, 12, 0.92) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.62),
+    0 0 36px rgba(220, 38, 38, 0.28),
+    inset 0 1px 0 rgba(253, 224, 71, 0.32);
+}
+
+.theme-lunar .lunar-layer {
+  display: block;
+}
+
+.theme-lunar .source-dot,
+.theme-lunar .eq-bars span,
+.theme-lunar .compact-badge {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+}
+
+.lunar-clouds {
+  position: absolute;
+  bottom: 4px;
+  right: 8px;
+  width: 54px;
+  height: 20px;
+  opacity: 0.25;
+}
+
+.align-right .lunar-clouds {
+  right: auto;
+  left: 8px;
+  transform: scaleX(-1);
+}
+
+.lunar-lantern {
+  display: none;
+  position: absolute;
+  top: -6px;
+  right: 12px;
+  width: 24px;
+  height: 34px;
+  z-index: 6;
+  transform-origin: top center;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.65));
+  transition: width 0.5s var(--ease-spring), height 0.5s var(--ease-spring), top 0.5s var(--ease-spring);
+}
+
+.theme-lunar .lunar-lantern {
+  display: block;
+}
+
+.align-right .theme-lunar .lunar-lantern {
+  right: auto;
+  left: 12px;
+}
+
+.theme-lunar.state-compact .lunar-lantern {
+  width: 18px;
+  height: 26px;
+  top: -4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-lunar .lunar-lantern {
+    animation: lanternSway 3.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes lanternSway {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+
+/* ==========================================================================
+   4. HALLOWEEN THEME (?theme=halloween) — Twilight Ember
+   ========================================================================== */
+.theme-halloween .widget {
+  background:
+    radial-gradient(ellipse 80% 70% at 15% 85%, rgba(249, 115, 22, 0.24), transparent 60%),
+    linear-gradient(135deg, rgba(24, 14, 38, 0.90) 0%, rgba(16, 12, 22, 0.92) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.42);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.62),
+    0 0 34px rgba(168, 85, 247, 0.24),
+    0 0 18px rgba(249, 115, 22, 0.18),
+    inset 0 1px 0 rgba(251, 146, 60, 0.25);
+}
+
+.theme-halloween .halloween-layer {
+  display: block;
+}
+
+.theme-halloween .source-dot,
+.theme-halloween .eq-bars span,
+.theme-halloween .compact-badge {
+  background: #fb923c;
+  box-shadow: 0 0 8px rgba(251, 146, 60, 0.8);
+}
+
+.halloween-web {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 56px;
+  height: 56px;
+  opacity: 0.22;
+}
+
+.align-right .halloween-web {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+}
+
+.ember-orange,
+.ember-violet {
+  top: 0;
+  width: var(--size, 5px);
+  height: var(--size, 5px);
+  border-radius: 50%;
+}
+
+.ember-orange {
+  background: radial-gradient(circle, #fb923c 0%, transparent 75%);
+}
+
+.ember-violet {
+  background: radial-gradient(circle, #c084fc 0%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ember-orange,
+  .ember-violet {
+    animation: riseUp var(--dur, 4.4s) ease-out var(--delay, 0s) infinite;
+  }
+}
+
+/* ==========================================================================
+   5. SPRING SAKURA THEME (?theme=sakura) — Blossom Twilight
+   ========================================================================== */
+.theme-sakura .widget {
+  background:
+    radial-gradient(ellipse 75% 70% at 85% 20%, rgba(244, 114, 182, 0.22), transparent 60%),
+    linear-gradient(135deg, rgba(32, 18, 34, 0.86) 0%, rgba(18, 16, 28, 0.88) 100%);
+  border: 1px solid rgba(249, 168, 212, 0.38);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.54),
+    0 0 32px rgba(244, 114, 182, 0.22),
+    inset 0 1px 0 rgba(252, 231, 243, 0.28);
+}
+
+.theme-sakura .sakura-layer {
+  display: block;
+}
+
+.theme-sakura .source-dot,
+.theme-sakura .eq-bars span,
+.theme-sakura .compact-badge {
+  background: #f9a8d4;
+  box-shadow: 0 0 8px rgba(249, 168, 212, 0.7);
+}
+
+.petal {
+  top: -10px;
+  width: 9px;
+  height: 6px;
+  border-radius: 90% 10% 90% 10%;
+  background: linear-gradient(135deg, #fbcfe8, #f472b6);
+  box-shadow: 0 0 6px rgba(244, 114, 182, 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .petal {
+    animation: petalFall var(--dur, 5.4s) ease-in-out var(--delay, 0s) infinite;
+  }
+}
+
+@keyframes petalFall {
+  0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.85; }
+  50% { transform: translateY(58px) translateX(18px) rotate(130deg); }
+  85% { opacity: 0.7; }
+  100% { transform: translateY(120px) translateX(-6px) rotate(260deg); opacity: 0; }
+}
+
+/* ==========================================================================
+   Reduced Motion Respect (per-property gentle transitions, no jarring jumps)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .widget-anchor,
+  .widget-anchor:where([hidden], [data-closing]) {
+    translate: none;
+    scale: 1;
+    filter: none;
+    transition-duration: 0.18s;
+  }
+
+  @starting-style {
+    .widget-anchor {
+      translate: none;
+      scale: 1;
+      filter: none;
+    }
+  }
+
+  .widget,
+  .art-wrap,
+  .art-frame,
+  .track-title,
+  .track-artist {
+    transition-duration: 0.2s;
+  }
+
+  .widget.song-flash,
+  .meta.swap-anim {
+    animation: none;
+  }
+}

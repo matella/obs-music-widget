@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBS Music Widget</title>
+  <link rel="stylesheet" href="/assets/widget.css">
+</head>
+<body>
+  <main id="stage" class="stage align-left">
+    <section
+      id="widgetAnchor"
+      class="widget-anchor theme-generic state-hidden"
+      aria-live="polite"
+      hidden
+    >
+      <!-- Festive Santa hat (rendered only in Christmas theme) -->
+      <svg class="santa-hat" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hatRed" x1="8" y1="8" x2="34" y2="32" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#f43f5e"/>
+            <stop offset="1" stop-color="#9f1239"/>
+          </linearGradient>
+        </defs>
+        <path d="M8 31C10 14 23 6 36 14C31 18 28 24 29 31H8Z" fill="url(#hatRed)"/>
+        <path d="M12 28C14 19 22 13 31 15" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round"/>
+        <rect x="6" y="29" width="25" height="7" rx="3.5" fill="#fffbeb"/>
+        <circle cx="37" cy="15" r="4.6" fill="#fffbeb"/>
+      </svg>
+
+      <!-- Swinging red-and-gold lantern charm (rendered only in Lunar New Year theme) -->
+      <svg class="lunar-lantern" viewBox="0 0 28 40" fill="none" aria-hidden="true">
+        <line x1="14" y1="0" x2="14" y2="7" stroke="#fbbf24" stroke-width="1.5"/>
+        <rect x="9" y="7" width="10" height="3" rx="1" fill="#fbbf24"/>
+        <ellipse cx="14" cy="18" rx="9" ry="9.5" fill="#dc2626" stroke="#fbbf24" stroke-width="1.2"/>
+        <ellipse cx="14" cy="18" rx="4" ry="9.2" stroke="rgba(253,224,71,0.55)" stroke-width="0.9"/>
+        <rect x="10" y="27" width="8" height="2.6" rx="1" fill="#fbbf24"/>
+        <line x1="14" y1="30" x2="14" y2="38" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+
+      <div class="widget" id="widgetCard">
+        <!-- Christmas decorative overlay (draped fairy-light garland + bokeh snow) -->
+        <div class="theme-layer xmas-layer" aria-hidden="true">
+          <svg class="xmas-garland" viewBox="0 0 440 24" preserveAspectRatio="none">
+            <path d="M0,2 Q74,16 148,4 T294,5 T440,2" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" fill="none"/>
+            <circle class="bulb bulb-gold" cx="48" cy="9.5" r="3.1"/>
+            <circle class="bulb bulb-red" cx="110" cy="8.5" r="3.1"/>
+            <circle class="bulb bulb-green" cx="178" cy="8.5" r="3.1"/>
+            <circle class="bulb bulb-gold" cx="246" cy="9.5" r="3.1"/>
+            <circle class="bulb bulb-red" cx="318" cy="8.5" r="3.1"/>
+            <circle class="bulb bulb-green" cx="388" cy="7.5" r="3.1"/>
+          </svg>
+          <span class="particle snow-bokeh" style="--left: 11%; --delay: 0s; --dur: 4.8s; --size: 7px;"></span>
+          <span class="particle snow-bokeh" style="--left: 33%; --delay: 1.5s; --dur: 5.5s; --size: 5px;"></span>
+          <span class="particle snow-bokeh" style="--left: 58%; --delay: 0.7s; --dur: 4.6s; --size: 8px;"></span>
+          <span class="particle snow-bokeh" style="--left: 78%; --delay: 2.3s; --dur: 5.2s; --size: 6px;"></span>
+          <span class="particle snow-bokeh" style="--left: 91%; --delay: 1.1s; --dur: 4.9s; --size: 5px;"></span>
+        </div>
+
+        <!-- New Year decorative overlay (rising champagne bubbles) -->
+        <div class="theme-layer newyear-layer" aria-hidden="true">
+          <span class="particle champagne" style="--left: 15%; --delay: 0s; --dur: 3.9s; --size: 6px;"></span>
+          <span class="particle champagne" style="--left: 38%; --delay: 1.1s; --dur: 4.5s; --size: 4px;"></span>
+          <span class="particle champagne" style="--left: 64%; --delay: 0.5s; --dur: 3.6s; --size: 7px;"></span>
+          <span class="particle champagne" style="--left: 82%; --delay: 1.9s; --dur: 4.7s; --size: 5px;"></span>
+          <span class="particle champagne" style="--left: 92%; --delay: 1.4s; --dur: 4.0s; --size: 4px;"></span>
+        </div>
+
+        <!-- Lunar New Year decorative overlay (gold cloud filigree + rising embers) -->
+        <div class="theme-layer lunar-layer" aria-hidden="true">
+          <svg class="lunar-clouds" viewBox="0 0 60 22" fill="none">
+            <path d="M4 18C10 8 20 8 24 14C28 6 40 6 44 14C48 10 54 11 57 18" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="particle champagne" style="--left: 20%; --delay: 0.3s; --dur: 4.2s; --size: 5px;"></span>
+          <span class="particle champagne" style="--left: 54%; --delay: 1.4s; --dur: 4.9s; --size: 6px;"></span>
+          <span class="particle champagne" style="--left: 78%; --delay: 2.1s; --dur: 3.8s; --size: 4px;"></span>
+        </div>
+
+        <!-- Halloween decorative overlay (corner cobweb + spectral/amber wisps) -->
+        <div class="theme-layer halloween-layer" aria-hidden="true">
+          <svg class="halloween-web" viewBox="0 0 56 56" fill="none">
+            <path d="M56 0L24 56M56 0L6 34M56 0L0 14" stroke="#e9d5ff" stroke-width="1"/>
+            <path d="M44 0C42 12 46 20 56 22M30 0C27 18 35 32 56 36" stroke="#e9d5ff" stroke-width="0.9"/>
+          </svg>
+          <span class="particle ember-orange" style="--left: 18%; --delay: 0.2s; --dur: 4.1s; --size: 5px;"></span>
+          <span class="particle ember-violet" style="--left: 52%; --delay: 1.5s; --dur: 5.1s; --size: 6px;"></span>
+          <span class="particle ember-orange" style="--left: 82%; --delay: 2.4s; --dur: 4.5s; --size: 5px;"></span>
+        </div>
+
+        <!-- Spring Sakura decorative overlay (tumbling cherry blossom petals) -->
+        <div class="theme-layer sakura-layer" aria-hidden="true">
+          <span class="particle petal" style="--left: 14%; --delay: 0s; --dur: 5.2s;"></span>
+          <span class="particle petal" style="--left: 42%; --delay: 1.8s; --dur: 6.0s;"></span>
+          <span class="particle petal" style="--left: 70%; --delay: 0.9s; --dur: 5.5s;"></span>
+          <span class="particle petal" style="--left: 88%; --delay: 2.6s; --dur: 5.8s;"></span>
+        </div>
+
+        <div class="art-wrap">
+          <div class="vinyl-disc" aria-hidden="true"></div>
+          <div class="art-frame" id="artFrame">
+            <img id="artImgA" class="art-img is-active" alt="" crossorigin="anonymous">
+            <img id="artImgB" class="art-img" alt="" crossorigin="anonymous">
+            <div id="artFallback" class="art-fallback" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M19 33V14.5L36 11V29.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="15" cy="33" r="4.5" fill="currentColor"/>
+                <circle cx="32" cy="29.5" r="4.5" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta" id="metaBox">
+          <div class="top-row">
+            <span class="source-pill">
+              <span class="source-dot" id="sourceDot"></span>
+              <span id="sourceLabel">Spotify</span>
+            </span>
+            <span class="eq-bars" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </div>
+
+          <div class="marquee-clip" id="titleClip">
+            <div class="marquee-track" id="titleTrack">
+              <span class="track-title" id="trackTitle"></span>
+            </div>
+          </div>
+
+          <div class="marquee-clip" id="artistClip">
+            <div class="marquee-track" id="artistTrack">
+              <span class="track-artist" id="trackArtist"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact source indicator dot -->
+        <span class="compact-badge" id="compactBadge" aria-hidden="true"></span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/assets/widget.js"></script>
+</body>
+</html>
